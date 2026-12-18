@@ -1,0 +1,19 @@
+{
+  "network": "BSC testnet",
+  "chainId": 97,
+  "contract": "0x48C94b273F6c53C866f778e9A4a172a86a8ebBFf",
+  "deployer": "0xB5B4a2C21A0e1416cd5C689C312A174Ef60f51bF",
+  "keeper": "0xB5B4a2C21A0e1416cd5C689C312A174Ef60f51bF",
+  "txHash": "0x5114d7c3ce67390a7ab3eabb53d6a401aa9a4a46e95cf88673a4d5cd8b6e0bfe",
+  "blockNumber": 149115180,
+  "gasUsed": "1873466",
+  "deployedBytecodeBytes": 8066,
+  "explorer": "https://testnet.bscscan.com/address/0x48C94b273F6c53C866f778e9A4a172a86a8ebBFf",
+  "txExplorer": "https://testnet.bscscan.com/tx/0x5114d7c3ce67390a7ab3eabb53d6a401aa9a4a46e95cf88673a4d5cd8b6e0bfe",
+  "verified": {
+    "keeper": "0xB5B4a2C21A0e1416cd5C689C312A174Ef60f51bF",
+    "MAX_SIZE_BPS": "2500",
+    "MIN_ALIVE_BARS": "48"
+  },
+  "deployedAt": "2026-12-18T02:39:02.242Z"
+}
