@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SurvivorCopy — private copy trading, survivorship-gated</title>
+<style>body{font-family:system-ui;margin:0;background:#0b0f14;color:#e8eef4}main{max-width:860px;margin:auto;padding:32px 20px}
+.card{background:#131a22;border:1px solid #243140;border-radius:14px;padding:20px;margin:16px 0}
+button{background:#f0b90b;border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;margin:4px}
+.mono{font-family:ui-monospace,monospace;word-break:break-all}.muted{color:#93a5b5}.ok{color:#3ddc84}.bad{color:#ff6b6b}
+input,select{background:#0b0f14;color:#e8eef4;border:1px solid #243140;border-radius:8px;padding:9px}</style></head>
+<body><main>
+<h1>SurvivorCopy</h1>
+<p class="muted">Private copy trading on BNB Chain with Zama FHE — but only into ground that survived.
+Allocations, position sizes and running PnL are encrypted. At epoch close, only a return
+<b>bucket</b> is revealed. This page is an interactive simulation of the contract logic
+(<span class="mono">contracts/SurvivorCopy.sol</span>); onchain, the sealed values are euint64 ciphertexts.</p>
+
+<div class="card"><h2>1. The survivorship gate (public)</h2>
+<label>Asset <select id="asset"><option value="alive">BTCUSDT — 96 alive bars, volume z +0.35</option>
+<option value="dead">NEWPOOL — 12 alive bars, volume z −2.40</option></select></label>
+<p id="gate"></p></div>
+
+<div class="card"><h2>2. Follow privately (encrypted)</h2>
+<label>Your allocation (only you can decrypt it) <input id="alloc" type="number" value="40000"></label>
+<button onclick="follow()">Follow leader</button>
+<p>Onchain observer sees: <span class="mono" id="allocHandle">—</span></p></div>
+
+<div class="card"><h2>3. Leader trade (encrypted size, 25% cap)</h2>
+<label>Leader size % of allocation <input id="size" type="number" value="90"></label>
+<button onclick="trade()">Submit trade</button>
+<p id="tradeOut"></p>
+<p>Your copied position, decrypted by you only: <b id="pos">—</b></p></div>
+
+<div class="card"><h2>4. Epoch PnL proof (bucket only)</h2>
+<label>Realised return % (settled encrypted) <input id="ret" type="number" value="12"></label>
+<button onclick="settle()">Settle + close epoch</button>
+<p id="proof"></p></div>
+<p class="muted">Refusals are counted onchain: a leader who keeps trying to copy you into dead
+ground builds a public record of it. Exact PnL and sizes are never revealed.</p>
+</main><script>
+let alloc=null,pos=null,refused=0,copied=0;
+const fakeHandle=()=> '0x'+[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function gate(){const a=document.getElementById('asset').value;
+ document.getElementById('gate').innerHTML=a==='alive'
+ ?'<span class="ok">SURVIVED</span> — 48+ consecutive alive bars, volume has not collapsed. Trades may be copied.'
+ :'<span class="bad">DEAD GROUND</span> — has not survived. Trades will be refused and counted.';}
+document.getElementById('asset').onchange=gate;gate();
+function follow(){alloc=+document.getElementById('alloc').value;
+ document.getElementById('allocHandle').textContent=fakeHandle()+' (euint64 ciphertext)';}
+function trade(){const a=document.getElementById('asset').value,out=document.getElementById('tradeOut');
+ if(alloc===null){out.textContent='Follow first.';return;}
+ if(a!=='alive'){refused++;out.innerHTML='<span class="bad">REFUSED — dead ground.</span> Refusals this epoch: '+refused;return;}
+ const size=Math.min(+document.getElementById('size').value,25);copied++;
+ pos=alloc*size/100;document.getElementById('pos').textContent=pos.toLocaleString()+' units ('+size+'% — capped at 25%)';
+ out.innerHTML='<span class="ok">COPIED</span> under encryption. Copied trades: '+copied;}
+function settle(){const r=+document.getElementById('ret').value;
+ const b=r>=10?3:r>=0?2:r>=-10?1:0;
+ document.getElementById('proof').innerHTML='Public proof revealed: <b>bucket '+b+'</b> '+
+ ['(&lt; −10%)','(−10% … 0%)','(0% … +10%)','(≥ +10%)'][b]+', profitable: <b>'+(r>=0)+'</b>. '+
+ 'Exact return, allocations and positions stay encrypted.';}
+</script></body></html>
